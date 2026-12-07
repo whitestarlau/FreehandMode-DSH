@@ -1,0 +1,45 @@
+# Freehand mode: two rows, no overrides.
+#
+# `freehand-mode` is the Host half — the per-step meter line, gated per session
+# on the preset below. `preset-freehand` is the preset declaration itself.
+#
+# Every child of the preset is a package shipped with dsh. A preset's plugin
+# names resolve from the dsh installation, never from this profile, so a
+# `@local/*` name here would fail the whole mount with ERR_MODULE_NOT_FOUND.
+- insert:
+    - id: freehand-mode
+      name: '@local/dsh-freehand-mode'
+
+    - id: preset-freehand
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: freehand
+        name: Freehand 模式
+        description: 约 200 字的运行描述加一个 bash 工具；没有规则、没有工具套件、没有自动压缩，模型自己管理上下文。
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              complete: true
+              includeRuntimeContext: false
+              prefix: |-
+                You are a coding agent. You run inside a minimal framework: one loop that sends this conversation to you, executes the tools you call, and appends their results. Nothing else is decided for you. How you approach the task, how you use your context, and so on are all yours to manage. We do not restrict how you complete the task; your goal is to complete it as efficiently and accurately as possible, giving it your best effort.
+
+                Tool: bash. Each call runs bash in the session's working directory (pwd shows it) and returns the combined output with the exit code. Every call is a fresh shell, so pass workdir instead of cd. Set timeoutMs yourself on each call. For a job that should keep running, start it detached and log to a file: nohup CMD > LOG 2>&1 & then read LOG later.
+
+                After every step the framework appends one line with the turn number, the current context size, tokens so far and elapsed time. When the task is done, reply without calling a tool: that reply ends the task, so say what was produced and where.
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+            config:
+              # Freehand has no background-job tool: a long job is the model's own
+              # `nohup … &`, so the tool must never promote a timeout into one.
+              enableRunInBackground: false
+              promoteOnTimeout: false
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+            config:
+              enableRunInBackground: false
+              promoteOnTimeout: false

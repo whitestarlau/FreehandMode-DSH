@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Freehand 模式",
+    "description": "安装 Freehand agent 预设：约 200 字的运行描述加一个 bash 工具，没有规则、没有工具套件、没有自动压缩，上下文由模型自己管理；每一步再追加一行度量，含轮次、上下文压力、累计 token 与已用时间。在新建会话的预设下拉里选「Freehand 模式」即可，度量从第二步开始出现，且只度量该会话。",
+    "detail": "docs/DETAIL.md"
+  }
+}
