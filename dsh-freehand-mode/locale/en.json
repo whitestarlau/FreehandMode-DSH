@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Freehand mode",
-    "description": "Adds the Freehand agent preset: about 200 words of running description and one bash tool, with no rules, no tool suite and no automatic compaction, so the model manages its own context. The preset also appends one meter line per step with the turn, context pressure, token totals and elapsed time. Select Freehand mode in a new session's preset list; the meter starts at the second step and only that session's turns are measured.",
+    "description": "Adds the Freehand agent preset and its host half: about 200 words of running description with one shell tool, every other globally registered tool filtered out of the session's schema, one <context> block (environment, project instructions, readable skill files) in the first step, and one meter line per later step. Select Freehand mode in a new session's preset list; the context block appears once and only that session is narrowed or measured.",
     "detail": "docs/DETAIL.md"
   }
 }

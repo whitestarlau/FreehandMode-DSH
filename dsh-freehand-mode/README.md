@@ -6,34 +6,38 @@ The bundle ships two things:
 
 | 行 | 是什么 |
 | -- | ------ |
-| `freehand-mode` | Host 插件。把每一步的度量行折叠出来，按会话的预设自我门控 |
+| `freehand-mode` | Host 插件。把 Freehand 会话收窄到只剩一个 shell 工具、在首步写入一段 `<context>`、之后每步写一行度量。三者都按会话的预设自我门控 |
 | `preset-freehand` | agent 预设 `freehand`：`persona`（约 200 字、`complete: true`、无运行时上下文）+ 一个 shell 工具，没有别的 |
 
 ## 装了之后
 
-新建会话 → 预设下拉 → **Freehand 模式**。工具列表只有一个 `bash`（Windows 上是 `pwsh`），每一步之前多出一行：
+新建会话 → 预设下拉 → **Freehand 模式**。三件事同时生效：
+
+1. **工具只有 shell。** 全局注册的工具（MCP、computer-use、team、remote、`working_directory`……）在这个会话里连 schema 都不出现；`ctx.tools.restrict({ allow: ['bash'] })`（Windows 上 `pwsh`）作用在该 agent 自己的 scope 上，是允许列表，所以之后才连上的 MCP 工具同样被挡住。
+2. **首步一段 `<context>`。** `cwd` / `os` / `shell` / `date` / `git repository`、`AGENTS.md`、以及可读的 skill 文件清单（只列清单，不给 skill 工具——模型自己用 shell 打开）。
+3. **每步一行度量。**
 
 ```
 [harness] turn 3 | context 41,882 / 200,000 tokens | total in 128,460 (cached 96,000) out 4,210 | 6.4 min elapsed
 ```
 
-这一行以 `user` 角色、`snapshot` 来源追加进当前步骤，因此在 Chat 里是一条上下文行，也随会话日志一起重放。第一次结算之前没有度量行。
-
-别的预设完全不受影响：度量行的监听器先取 `agentPresets.presetForSession()`，不是 `freehand` 就原样返回。
+`<context>` 恰好出现一次，由会话日志里那条消息本身决定（投影里的 `contextSent`），所以 resume、fork、重放都不会重发。别的预设完全不受影响。
 
 ## 文件
 
 ```
-package.json          name/@local, dsh.bundle.patch, exports, files
-cordis.patch.yml      两行 insert：Host 行 + 预设声明
-index.js              度量行的 projector 与 agent/pre-step 监听器
-message.js            内联的两个数据操作（createUserMessage / lastStreamChunk）
-render.js             纯函数 meterLine，零 import，可单独测
-test/render.test.js   node:test，4 个用例断言完整字符串
-locale/en.json        meta.title / meta.description / meta.detail
-locale/zh.json        同上，中文
-docs/DETAIL.md        四件事映射、怎么用、已知差异、预设的包解析约束
-icon.svg              36×36，三条手绘感上升刻度
+package.json           name/@local, dsh.bundle.patch, exports, files
+cordis.patch.yml       两行 insert：Host 行 + 预设声明
+index.js               工具收窄、首步上下文、度量行；一个 session projection
+context.js             纯函数 contextBlock(...)，零 import，可单独测
+message.js             内联的两个数据操作（createUserMessage / lastStreamChunk）
+render.js              纯函数 meterLine(...)，零 import，可单独测
+test/context.test.js   6 个用例：完整块、最小块、超长截断、空段省略、整块上限、全空
+test/render.test.js    4 个用例断言完整字符串
+locale/en.json         meta.title / meta.description / meta.detail
+locale/zh.json         同上，中文
+docs/DETAIL.md         映射表、两个机制的细节与证据、已知差异、预设的包解析约束
+icon.svg               36×36，三条手绘感上升刻度
 ```
 
 ## 安装
@@ -45,18 +49,22 @@ npm pack --pack-destination /tmp
 # → /tmp/local-dsh-freehand-mode-0.1.0.tgz
 ```
 
-然后 `plugin_manager` → `action: install_bundle`，`target` 为 `file:/tmp/local-dsh-freehand-mode-0.1.0.tgz`。
-
-换包/换路由后必须重启 DeepSeek Harness：已缓存的模块解析路由不会热替换。
+然后 `plugin_manager` → `action: install_bundle`，`target` 为 `file:/tmp/local-dsh-freehand-mode-0.1.0.tgz`。换包后重启 DeepSeek Harness。
 
 ## 验证
 
-1. `node --test test/render.test.js` → 4/4 通过。
-2. 安装返回的 `application` 是 `applied`，diagnostic 里没有 `did not activate` / `failed to import` / `ERR_MODULE_NOT_FOUND`。
-3. 重启后 `plugin_manager` → `list_plugins`：`include:freehand-mode` 与 `include:preset-freehand` 都是 `enabled: true, fiberPhase: "active"`。
-4. 新建会话，预设下拉出现「Freehand 模式」；选中后工具只有 `bash`，从第二步起能看到 `[harness] turn …`。
+```sh
+node --test        # 10/10（render 4 + context 6）
+```
 
-下拉里没有该预设 → 设置 → Agent 预设 看 broken 原因，九成是预设里挂了解析不到的包。
+> `node --test test/` 在 Node 22.23 上会把目录当入口而失败；用不带参数的 `node --test`（或 `node --test test/*.test.js`）。
+
+装好之后，新建会话选「Freehand 模式」，检查：
+
+1. 让它「列出你现在可以调用的工具名」→ 只有 `bash`；调 `todo_write` 或任何 MCP 工具应当根本看不到。
+2. 首条上下文里有 `<context>` 块，含 `cwd` / `os` / `date`，仓库有 `AGENTS.md` 与 skill 目录时也有对应段落。
+3. 第二步起每步一行 `[harness] turn …`，`<context>` 不再出现。
+4. 关掉重开这个会话（resume）→ `<context>` 仍然只有一条。
 
 ## 五个坑（本包实际踩过）
 
@@ -66,14 +74,15 @@ npm pack --pack-destination /tmp
 4. **换包/换路由后必须重启 App**，已缓存的模块解析路由不会热替换。
 5. **不要在插件里 import `@deepseek-ai/*`。** 需要的 `createUserMessage` / `lastAssistantStreamChunk` 都是几行数据操作，内联即可；外部依赖只留 `zod`。
 
+另外两个与 `tools.restrict()` 有关、容易写错的事实（细节与复现见 [docs/DETAIL.md](docs/DETAIL.md)）：
+
+- `allow: []` **不是**"只屏蔽全局工具"——它会把预设自己注册的 `bash` 一起删掉，会话变成零工具。
+- 预设注册的工具在**祖先 scope**里，会被 `admits()` 过滤；agent 自己 scope 的注册才豁免。
+
 ## 不做
 
-plan mode、todo、subagent、skill 加载、AGENTS.md 注入、自动压缩、web 工具、fs 工具；也不提供可编辑 transcript、不自动关沙箱或审批。理由与取舍见 [docs/DETAIL.md](docs/DETAIL.md)。
+plan mode、todo、subagent、skill 工具、AGENTS.md 提示注入、自动压缩、web 工具、fs 工具；也不提供可编辑 transcript、不自动关沙箱或审批，不给模型第二个工具。
 
 ## 开发
 
-```sh
-node --test test/render.test.js
-```
-
-`render.js` 不 import 任何东西，`message.js` 只用 `node:crypto`，`index.js` 只用 `zod` 和这两个本地模块——所以整个包能在没有 Harness 运行时的地方单独跑测试。
+`context.js` 与 `render.js` 不 import 任何东西，`message.js` 只用 `node:crypto`，`index.js` 只用 `zod` 和这三个本地模块——所以整个包能在没有 Harness 运行时的地方单独跑测试。

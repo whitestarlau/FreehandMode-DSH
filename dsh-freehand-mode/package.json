@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Freehand mode: a FreeHand-shaped agent preset (one running description, one bash tool) plus the per-step meter line that keeps the model reading its own context.",
+  "description": "Freehand mode: a FreeHand-shaped agent preset (one running description, one shell tool) plus the host half that leaves that shell as the only tool, writes one <context> block into the first step, and appends a per-step meter line.",
   "exports": {
     ".": "./index.js",
+    "./context": "./context.js",
     "./render": "./render.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
@@ -13,6 +14,7 @@
   },
   "files": [
     "index.js",
+    "context.js",
     "message.js",
     "render.js",
     "cordis.patch.yml",
@@ -24,7 +26,7 @@
     "zod": "^4.0.0"
   },
   "scripts": {
-    "test": "node --test test/render.test.js"
+    "test": "node --test"
   },
   "dsh": {
     "bundle": {
