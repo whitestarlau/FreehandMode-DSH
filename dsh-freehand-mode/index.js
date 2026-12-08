@@ -1,7 +1,7 @@
 /**
  * Freehand mode — the Host half of the bundle.
  *
- * The preset half (`preset-freehand` in `cordis.patch.yml`) decides what the
+ * The preset half (`preset-freehand-mode` in `cordis.patch.yml`) decides what the
  * model is: one running description and one `bash` tool. This half decides
  * what the model can reach and what it is told about itself:
  *
@@ -15,7 +15,7 @@
  * All three are gated per session on the selecting preset, so a session on any
  * other preset runs exactly as it did before this bundle was installed.
  *
- * @module @local/dsh-freehand-mode
+ * @module dsh-freehand-mode
  */
 
 import { existsSync } from 'node:fs'
@@ -40,7 +40,7 @@ export const name = 'freehand-mode'
 export const inject = ['sessionProjections']
 
 /** The one preset id whose sessions are measured and shortened to one tool. */
-const PRESET_ID = 'freehand'
+const PRESET_ID = 'freehand-mode'
 
 /** Projection key of the accumulated token fold; host-only, so no wire view. */
 const PROJECTION_KEY = 'freehandMeter'

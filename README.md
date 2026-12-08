@@ -2,12 +2,14 @@
 
 A DeepSeek Harness bundle that makes DSH behave like Microsoft's FreeHand harness: **one running description, one shell, one meter line** — everything else is the model's decision.
 
-The bundle lives in [`dsh-freehand-mode/`](dsh-freehand-mode/): package `@local/dsh-freehand-mode`, two rows inserted by its patch.
+Not affiliated with Microsoft. "FreeHand" names the harness whose model experience this bundle imitates.
+
+The bundle lives in [`dsh-freehand-mode/`](dsh-freehand-mode/) and publishes as the npm package [`dsh-freehand-mode`](https://www.npmjs.com/package/dsh-freehand-mode). Its patch inserts two rows:
 
 | 行 | 是什么 |
 | -- | ------ |
 | `freehand-mode` | Host 插件。把 Freehand 会话收窄到只剩一个 shell 工具、在首步写入一段 `<context>`、之后每步写一行度量；按会话的预设自我门控 |
-| `preset-freehand` | agent 预设 `freehand`：约 200 字运行说明 + 一个 `bash`（Windows 上 `pwsh`），没有规则、没有工具套件、没有自动压缩 |
+| `preset-freehand-mode` | agent 预设 `freehand-mode`：约 200 字运行说明 + 一个 `bash`（Windows 上 `pwsh`），没有规则、没有工具套件、没有自动压缩 |
 
 ## 装了之后
 
@@ -25,15 +27,23 @@ The bundle lives in [`dsh-freehand-mode/`](dsh-freehand-mode/): package `@local/
 
 ## 安装
 
-目录安装会变成 `link:`，被 link 的包解析不到 `@deepseek-ai/*` 和 `zod`。先打包再装包：
+按包名安装（插件页的“更新”可用）：
+
+```
+plugin_manager → action: install_bundle → target: "dsh-freehand-mode"
+```
+
+从源码安装时不要用目录（会变成 `link:`，被 link 的包解析不到 `@deepseek-ai/*` 和 `zod`）：
 
 ```sh
 cd dsh-freehand-mode
 npm pack --pack-destination /tmp
-# → /tmp/local-dsh-freehand-mode-0.1.0.tgz
+# → /tmp/dsh-freehand-mode-0.2.0.tgz
 ```
 
-然后 `plugin_manager` → `action: install_bundle`，`target` 为 `file:/tmp/local-dsh-freehand-mode-0.1.0.tgz`。换包后重启 DeepSeek Harness。
+target 用 `file:/tmp/dsh-freehand-mode-0.2.0.tgz`。换包后重启 DeepSeek Harness。
+
+要求 DSH `>=0.2.2-rc.5 <0.3.0`、Node `>=22`（见包的 `engines`）。
 
 ## 验证
 
@@ -46,5 +56,10 @@ node --test        # 10/10（render 4 + context 6）
 
 ## 文档
 
-- [`dsh-freehand-mode/README.md`](dsh-freehand-mode/README.md) —— 文件清单、安装、验证、五个坑
-- [`dsh-freehand-mode/docs/DETAIL.md`](dsh-freehand-mode/docs/DETAIL.md) —— 四件事的映射、工具收窄与上下文块的机制与证据、已知差异、预设为什么只能挂安装目录里的包
+- [`dsh-freehand-mode/README.md`](dsh-freehand-mode/README.md) —— 文件清单、按名安装、索引条目、验证、五个坑
+- [`dsh-freehand-mode/docs/DETAIL.en.md`](dsh-freehand-mode/docs/DETAIL.en.md) —— 英文详细说明
+- [`dsh-freehand-mode/docs/DETAIL.zh.md`](dsh-freehand-mode/docs/DETAIL.zh.md) —— 四件事的映射、工具收窄与上下文块的机制与证据、已知差异、预设为什么只能挂安装目录里的包
+
+## 许可
+
+MIT，见 [`dsh-freehand-mode/LICENSE`](dsh-freehand-mode/LICENSE)。

@@ -1,19 +1,21 @@
 # Freehand mode: two rows, no overrides.
 #
-# `freehand-mode` is the Host half — the per-step meter line, gated per session
-# on the preset below. `preset-freehand` is the preset declaration itself.
+# `freehand-mode` is the Host half — the one-tool restriction, the first-step
+# context block and the per-step meter line, gated per session on the preset
+# below. `preset-freehand-mode` declares that preset (`id: freehand-mode`).
 #
 # Every child of the preset is a package shipped with dsh. A preset's plugin
-# names resolve from the dsh installation, never from this profile, so a
-# `@local/*` name here would fail the whole mount with ERR_MODULE_NOT_FOUND.
+# names resolve from the dsh installation, never from this profile, so a local
+# or profile-installed name here fails the whole mount with
+# ERR_MODULE_NOT_FOUND.
 - insert:
     - id: freehand-mode
-      name: '@local/dsh-freehand-mode'
+      name: 'dsh-freehand-mode'
 
-    - id: preset-freehand
+    - id: preset-freehand-mode
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: freehand
+        id: freehand-mode
         name: Freehand 模式
         description: 约 200 字的运行描述加一个 bash 工具；没有规则、没有工具套件、没有自动压缩，模型自己管理上下文。
         order: 20

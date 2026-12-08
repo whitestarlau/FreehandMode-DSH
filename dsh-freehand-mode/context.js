@@ -6,7 +6,7 @@
  * roots, resolving the git root — stays in `index.js`; this module only lays
  * out what it is handed.
  *
- * @module @local/dsh-freehand-mode/context
+ * @module dsh-freehand-mode/context
  */
 
 /** Per-file cap for one project instruction file. */

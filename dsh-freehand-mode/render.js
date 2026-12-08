@@ -2,7 +2,7 @@
  * The one line Freehand mode adds to a step: a pure formatter with no imports,
  * so it can be exercised by `node --test` without the Harness runtime.
  *
- * @module @local/dsh-freehand-mode/render
+ * @module dsh-freehand-mode/render
  */
 
 /** Grouping for every count on the line; en-US keeps `1,234` shape stable across hosts. */

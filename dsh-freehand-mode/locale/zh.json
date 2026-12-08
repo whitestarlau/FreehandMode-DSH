@@ -2,6 +2,6 @@
   "meta": {
     "title": "Freehand 模式",
     "description": "安装 Freehand agent 预设与其 Host 半部：约 200 字的运行描述加一个 shell 工具，其余全局注册的工具在会话里连 schema 都不出现；首个步骤写入一段 <context>（环境、项目说明、可读的 skill 文件），之后每一步追加一行度量。在新建会话的预设下拉里选「Freehand 模式」即可，上下文块只出现一次，且只收窄、只度量该会话。",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/DETAIL.zh.md"
   }
 }

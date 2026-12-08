@@ -6,7 +6,7 @@ Freehand 的核心主张是：**只给模型一句运行描述、一把 shell、
 2. **首步 `<context>` 块**：会话第一次进入 step 时，追加一段文本说明环境、项目说明、以及有哪些 skill 文件可以自己用 shell 去读。
 3. **每步度量行**：之后每一步追加一行 `[harness] turn …`，模型据此自己管理上下文。
 
-安装后它不会改动任何现有预设：三者都按会话门控，只有选中 `freehand` 预设的会话才会被收窄、才会出现那两条上下文消息；别的预设照旧运行。
+安装后它不会改动任何现有预设：三者都按会话门控，只有选中 `freehand-mode` 预设的会话才会被收窄、才会出现那两条上下文消息；别的预设照旧运行。
 
 ## 四件事的映射
 
@@ -96,7 +96,7 @@ Instructions the person keeps for particular kinds of task, one file each. Read 
 
 ## 怎么用
 
-1. 新建会话，在预设下拉里选 **Freehand 模式**（`id` 是 `freehand`，排序 20）。
+1. 新建会话，在预设下拉里选 **Freehand 模式**（`id` 是 `freehand-mode`，排序 20）。
 2. 工具列表里只有一个 `bash`。会话工作目录、沙箱、审批策略都沿用当前会话设置。
 3. 让它"列出你现在可以调用的工具名"——答案应当只有 `bash`；让它调 `todo_write` 或某个 MCP 工具，它应当根本看不到这些工具。
 4. 第一条上下文里会出现 `<context>` 块；之后每步一行 `[harness]`，不会重复 `<context>`。
@@ -117,7 +117,7 @@ Instructions the person keeps for particular kinds of task, one file each. Read 
 
 所以这个包的补丁把两种角色分得很干净：
 
-- 预设（`preset-freehand`）里只出现随安装分发的 `@deepseek-ai/*`：`dsh-persona`、`dsh-tool-bash`、`dsh-tool-pwsh`。
+- 预设（`preset-freehand-mode`）里只出现随安装分发的 `@deepseek-ai/*`：`dsh-persona`、`dsh-tool-bash`、`dsh-tool-pwsh`。
 - 本包自己的 Host 行（`freehand-mode`）在 profile 里运行，负责限制工具、写上下文块、写度量行；它不 import 任何 `@deepseek-ai/*`，外部依赖只有 `zod`（profile 里 hoist 着，能解析）。需要的两个数据操作（造一条带标识的用户消息、从流里倒找最后一个 chunk）都是几行数据处理，直接内联。
 
 这条约束也解释了安装方式：用目录安装会变成 `link:`，被 link 的包解析不到 `@deepseek-ai/*` 和 `zod`；正确做法是 `npm pack` 出 tgz 再安装，让包装真实拷贝进 profile 的 `node_modules`。
@@ -126,6 +126,6 @@ Instructions the person keeps for particular kinds of task, one file each. Read 
 
 停用 `freehand-mode` 行：预设还在，但不再收窄工具、不再写上下文块与度量行，模型仍按 Freehand 的说明工作（它会一直以为有一个环境块和每步度量，实际没有）。
 
-停用 `preset-freehand` 行：下拉里不再出现该预设，其他预设完全不受影响。
+停用 `preset-freehand-mode` 行：下拉里不再出现该预设，其他预设完全不受影响。
 
 卸载整个 bundle：两行一起消失，profile 的 `package.json` 与 `cordis.patch.yml` 由 `plugin_manager` 回滚，不要手改。

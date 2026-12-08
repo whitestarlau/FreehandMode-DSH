@@ -2,6 +2,6 @@
   "meta": {
     "title": "Freehand mode",
     "description": "Adds the Freehand agent preset and its host half: about 200 words of running description with one shell tool, every other globally registered tool filtered out of the session's schema, one <context> block (environment, project instructions, readable skill files) in the first step, and one meter line per later step. Select Freehand mode in a new session's preset list; the context block appears once and only that session is narrowed or measured.",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/DETAIL.en.md"
   }
 }
