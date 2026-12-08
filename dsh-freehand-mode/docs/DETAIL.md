@@ -28,6 +28,7 @@ agent.ctx.tools.restrict({ allow: ['bash'] })   // Windows: ['pwsh']
 几点必须说清楚，否则很容易写错：
 
 - **必须调在有 scope 的 ctx 上。** Host 行插件自己的 `ctx` 没有 scope，`restrict()` 会抛 `requires a scoped context (agent.ctx)`。按 agent 注册的行为属于 `agent.ctx`，这也是 `practices` 里要求的落点。
+- **通过 `agent.ctx.get('tools')` 取服务，不要写 `agent.ctx.tools`。** Cordis 的属性访问会强制该上下文的 `inject` 列表，而 agent 的 scope ctx 不归本插件声明，直接取属性会抛 `cannot get property "tools" without inject`；`get()` 不需要 inject，且返回的服务仍绑定在调用方上下文中——这正是限制只作用于该 agent 的原因。
 - **`allow` 是允许列表，不是名字快照。** 过滤在每个视图（view）里以集合求交，所以之后才连上的 MCP 工具同样被挡住，不需要监听 `tools/change` 重建。
 - **`allow: []` 不能用。** 空过滤器（`allow` 和 `deny` 都不传）才会抛错；`allow: []` 是一个合法的空允许集合，但它的效果是**连预设自己的 `bash` 一起屏蔽**——见下一条。
 - **预设注册的 shell 属于"祖先 scope"，会被过滤。** `ToolsService.view()` 把"全局 + 作用域链上除自己以外的层"合并成 `inherited`，只有 agent **自己那一层**的注册是豁免的；预设的 `bash` 在预设层，落在 `inherited` 里，所以 `allow: []` 会把它一起删掉，会话就变成零工具。用真实的 `cordis` + `dsh-scope` + `dsh-tools` 跑一个最小组合可以复现：

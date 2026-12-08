@@ -431,6 +431,31 @@ export async function apply(ctx) {
   }
 
   /**
+   * The tool registry as this agent's own scope sees it.
+   *
+   * `ctx.get()` is used rather than `agent.ctx.tools` because property access
+   * enforces the context's `inject` list, and the agent scope is not ours to
+   * declare. `get()` needs no inject and still binds the returned service to
+   * this context, which is what makes `restrict()` apply to this agent alone.
+   *
+   * @param {object} agent - the agent whose scope should be narrowed.
+   * @returns {object | undefined} the calling scope's tool service.
+   */
+  const toolsOf = (agent) => {
+    const scoped = agent?.ctx
+    if (scoped === undefined) return undefined
+    if (typeof scoped.get === 'function') {
+      const service = scoped.get('tools')
+      if (service !== undefined) return service
+    }
+    try {
+      return scoped.tools
+    } catch {
+      return undefined
+    }
+  }
+
+  /**
    * Leave exactly the preset's shell tool visible in one Freehand session.
    *
    * `ctx.tools.restrict()` is the weakest mechanism that does this: it removes
@@ -445,9 +470,14 @@ export async function apply(ctx) {
     if (restricted.has(agent)) return
     if (presetOf(agent) !== PRESET_ID) return
     restricted.add(agent)
+    const tools = toolsOf(agent)
+    if (tools === undefined || typeof tools.restrict !== 'function') {
+      ctx.logger?.warn(`freehand-mode: no tool service on the agent scope; session ${String(agent.id)} keeps its global tools`)
+      return
+    }
     for (const shell of SHELL_TOOLS) {
       try {
-        restrictions.set(agent, agent.ctx.tools.restrict({ allow: [shell] }))
+        restrictions.set(agent, tools.restrict({ allow: [shell] }))
         return
       } catch (error) {
         // A name this scope does not register (the other platform's shell, or a
