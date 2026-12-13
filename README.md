@@ -4,7 +4,7 @@ A DeepSeek Harness bundle that makes DSH behave like Microsoft's FreeHand harnes
 
 Not affiliated with Microsoft. "FreeHand" names the harness whose model experience this bundle imitates.
 
-The bundle lives in [`dsh-freehand-mode/`](dsh-freehand-mode/) and publishes as the npm package [`dsh-freehand-mode`](https://www.npmjs.com/package/dsh-freehand-mode). Its patch inserts two rows:
+The bundle lives in [`dsh-freehand-mode/`](dsh-freehand-mode/) and publishes as the npm package [`@whitestarlau/dsh-freehand-mode`](https://www.npmjs.com/package/@whitestarlau/dsh-freehand-mode). Its patch inserts two rows:
 
 | 行 | 是什么 |
 | -- | ------ |
@@ -30,7 +30,7 @@ The bundle lives in [`dsh-freehand-mode/`](dsh-freehand-mode/) and publishes as 
 按包名安装（插件页的“更新”可用）：
 
 ```
-plugin_manager → action: install_bundle → target: "dsh-freehand-mode"
+plugin_manager → action: install_bundle → target: "@whitestarlau/dsh-freehand-mode"
 ```
 
 从源码安装时不要用目录（会变成 `link:`，被 link 的包解析不到 `@deepseek-ai/*` 和 `zod`）：

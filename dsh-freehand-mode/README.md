@@ -1,4 +1,4 @@
-# dsh-freehand-mode
+# @whitestarlau/dsh-freehand-mode
 
 Make DeepSeek Harness behave like Microsoft's FreeHand harness: **one running description, one shell, one meter line** — everything else is the model's decision.
 
@@ -30,8 +30,8 @@ The bundle ships two things:
 **按包名安装**（推荐，插件页的“更新”可用）：
 
 ```
-plugin_manager → action: install_bundle → target: "dsh-freehand-mode"
-# 或锁定版本：dsh-freehand-mode@0.2.0
+plugin_manager → action: install_bundle → target: "@whitestarlau/dsh-freehand-mode"
+# 或锁定版本：@whitestarlau/dsh-freehand-mode@0.2.0
 ```
 
 也可以在 **Plugins** 页里 Add plugin 输入包名，或让 Discover 里的插件索引收录后一键安装（索引条目写法见下）。
@@ -56,7 +56,7 @@ npm pack --pack-destination /tmp
   "format": 1,
   "title": { "en": "Freehand plugins", "zh": "Freehand 插件" },
   "plugins": [{
-    "name": "dsh-freehand-mode",
+    "name": "@whitestarlau/dsh-freehand-mode",
     "title": { "en": "Freehand mode", "zh": "Freehand 模式" },
     "icon": "icons/freehand.svg",
     "author": "whitestarlau",

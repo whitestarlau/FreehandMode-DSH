@@ -10,7 +10,7 @@
 # ERR_MODULE_NOT_FOUND.
 - insert:
     - id: freehand-mode
-      name: 'dsh-freehand-mode'
+      name: '@whitestarlau/dsh-freehand-mode'
 
     - id: preset-freehand-mode
       name: '@deepseek-ai/dsh-agent-preset'

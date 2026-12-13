@@ -7,7 +7,7 @@
  * plain data manipulation, so copying the behaviour is cheaper and safer than
  * depending on the installation's internals.
  *
- * @module dsh-freehand-mode/message
+ * @module @whitestarlau/dsh-freehand-mode/message
  */
 
 import { randomUUID } from 'node:crypto'

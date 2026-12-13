@@ -15,7 +15,7 @@
  * All three are gated per session on the selecting preset, so a session on any
  * other preset runs exactly as it did before this bundle was installed.
  *
- * @module dsh-freehand-mode
+ * @module @whitestarlau/dsh-freehand-mode
  */
 
 import { existsSync } from 'node:fs'

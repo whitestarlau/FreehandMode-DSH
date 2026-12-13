@@ -1,5 +1,5 @@
 {
-  "name": "dsh-freehand-mode",
+  "name": "@whitestarlau/dsh-freehand-mode",
   "version": "0.2.0",
   "type": "module",
   "description": "DeepSeek Harness bundle: a FreeHand-shaped agent preset (one running description, one shell tool) whose sessions are narrowed to that shell, given one <context> block, and measured with one meter line per step.",
